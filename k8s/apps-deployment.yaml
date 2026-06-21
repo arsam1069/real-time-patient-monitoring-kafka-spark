@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: patient-generator
+  labels:
+    app: patient-generator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: patient-generator
+  template:
+    metadata:
+      labels:
+        app: patient-generator
+    spec:
+      containers:
+      - name: generator
+        image: patient-generator:v1
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "kafka-service:9092"
+        - name: TOPIC_NAME
+          value: "patient-health"
+        - name: SEND_INTERVAL_SECONDS
+          value: "2"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: patient-processor
+  labels:
+    app: patient-processor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: patient-processor
+  template:
+    metadata:
+      labels:
+        app: patient-processor
+    spec:
+      containers:
+      - name: processor
+        image: patient-processor:v1
+        imagePullPolicy: Never
+        env:
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: "kafka-service:9092"
+        - name: INPUT_TOPIC
+          value: "patient-health"
+        - name: CHECKPOINT_LOCATION
+          value: "/tmp/spark-checkpoints/patient-alerts"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
