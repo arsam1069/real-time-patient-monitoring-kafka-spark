@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip install --no-cache-dir pyspark==3.5.0
+RUN pip install --no-cache-dir pyspark==3.5.0 pymongo==4.7.2
 
 WORKDIR /app
 

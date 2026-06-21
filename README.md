@@ -2,7 +2,7 @@
 
 A simulated real-time patient monitoring pipeline built with **Python, Apache Kafka, Apache Spark Structured Streaming, Docker, and Kubernetes**.
 
-The project demonstrates how streaming patient vital signs can be generated, sent through Kafka, processed in Spark, and classified as `NORMAL`, `WARNING`, or `CRITICAL` using rule-based alert logic.
+The project demonstrates how streaming patient vital signs can be generated, sent through Kafka, processed in Spark, classified as `NORMAL`, `WARNING`, or `CRITICAL`, and stored in MongoDB as historical medical logs.
 
 > This is an educational simulation, not a production medical device or hospital-grade clinical system.
 
@@ -13,6 +13,7 @@ flowchart LR
     A[Python Patient Data Generator] --> B[Kafka Topic: patient-health]
     B --> C[Spark Structured Streaming Processor]
     C --> D[Console Alert Output]
+    C --> E[MongoDB: patient_monitoring.medical_logs]
 ```
 
 ## Tech Stack
@@ -20,6 +21,7 @@ flowchart LR
 - **Python**: generates simulated patient vital signs
 - **Apache Kafka**: receives and buffers streaming events
 - **Apache Spark Structured Streaming**: processes Kafka events in near real time
+- **MongoDB**: stores processed patient medical logs and alert history
 - **Docker**: packages the generator and processor applications
 - **Kubernetes / Minikube**: runs the distributed components locally
 
@@ -67,11 +69,16 @@ patient-monitoring-system/
 │   └── processor.py
 ├── k8s/
 │   ├── apps-deployment.yaml
-│   └── kafka-deployment.yaml
+│   ├── kafka-deployment.yaml
+│   └── mongodb-deployment.yaml
 ├── results/
 │   ├── generator_v2_output.txt
 │   ├── processor_v2_output.txt
-│   └── pods_status.txt
+│   ├── processor_mongodb_output.txt
+│   ├── mongodb_count.txt
+│   ├── mongodb_sample_document.txt
+│   ├── pods_status.txt
+│   └── pods_status_mongodb.txt
 ├── .gitignore
 └── README.md
 ```
@@ -157,6 +164,7 @@ You should see structured streaming output with patient readings and alert statu
 - Containerization with Docker
 - Local Kubernetes deployment with Minikube
 - Rule-based alert classification for simulated healthcare data
+- Storage of processed medical logs in MongoDB
 
 ## Limitations
 
@@ -164,7 +172,6 @@ This project is intentionally simplified. It does not include:
 
 - Real medical sensors
 - Doctor or nurse dashboard
-- Database storage
 - SMS/email alert delivery
 - Authentication or authorization
 - Encryption
@@ -173,7 +180,7 @@ This project is intentionally simplified. It does not include:
 
 ## Future Improvements
 
-- Add PostgreSQL, MongoDB, or InfluxDB for storing patient history
+- Add persistent volumes for MongoDB data durability
 - Add a Streamlit or FastAPI dashboard
 - Send critical alerts to a separate Kafka topic
 - Add email/SMS notifications
@@ -190,7 +197,11 @@ Sample execution logs are included in the `results/` folder:
 - `pods_status.txt`: shows Kafka, Zookeeper, generator, and processor pods running in Kubernetes
 - `generator_v2_output.txt`: shows simulated patient vital-sign events being produced
 - `processor_v2_output.txt`: shows Spark Structured Streaming output with `NORMAL`, `WARNING`, and `CRITICAL` classifications
+- `processor_mongodb_output.txt`: shows processed alerts being inserted into MongoDB
+- `mongodb_count.txt`: shows the number of stored medical log documents
+- `mongodb_sample_document.txt`: shows one stored MongoDB medical log document
+- `pods_status_mongodb.txt`: shows Kafka, Zookeeper, MongoDB, generator, and processor pods running
 
 ## Project Status
 
-The project is fully runnable as a local educational simulation using Minikube. It demonstrates a complete streaming pipeline from data generation to Kafka ingestion, Spark-based processing, and real-time alert classification.
+The project is fully runnable as a local educational simulation using Minikube. It demonstrates a complete streaming pipeline from data generation to Kafka ingestion, Spark-based processing, real-time alert classification, and MongoDB-based storage of processed medical logs.

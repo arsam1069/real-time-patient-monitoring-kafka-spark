@@ -1,0 +1,11 @@
+{
+  patient_id: 100,
+  heart_rate: 119,
+  systolic_bp: 148,
+  diastolic_bp: 112,
+  oxygen_saturation: 93,
+  temperature_c: 38.6,
+  timestamp: 1782066892,
+  health_status: 'WARNING',
+  alert_reason: 'high heart rate, high systolic BP, high diastolic BP, low oxygen saturation, high temperature'
+}

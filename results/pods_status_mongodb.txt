@@ -1,0 +1,6 @@
+NAME                                 READY   STATUS    RESTARTS       AGE
+kafka-69cf99cb8c-tt5l6               1/1     Running   1 (111m ago)   165m
+mongodb-54c4dfc8d4-w7pqj             1/1     Running   0              11m
+patient-generator-54db796fcb-m56p9   1/1     Running   0              96m
+patient-processor-5c6f47ccc8-g4hzj   1/1     Running   0              6m44s
+zookeeper-595dfc7fbd-kl54s           1/1     Running   1 (111m ago)   165m

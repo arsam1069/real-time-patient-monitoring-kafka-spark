@@ -59,7 +59,13 @@ spec:
         - name: INPUT_TOPIC
           value: "patient-health"
         - name: CHECKPOINT_LOCATION
-          value: "/tmp/spark-checkpoints/patient-alerts"
+          value: "/tmp/spark-checkpoints/patient-alerts-mongodb"
+        - name: MONGODB_URI
+          value: "mongodb://mongodb-service:27017/"
+        - name: MONGODB_DATABASE
+          value: "patient_monitoring"
+        - name: MONGODB_COLLECTION
+          value: "medical_logs"
         resources:
           requests:
             memory: "512Mi"

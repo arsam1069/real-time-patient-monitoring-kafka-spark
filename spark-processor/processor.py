@@ -1,4 +1,5 @@
 import os
+from pymongo import MongoClient
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, concat_ws, from_json, lit, when
 from pyspark.sql.types import DoubleType, IntegerType, LongType, StructField, StructType
@@ -6,6 +7,10 @@ from pyspark.sql.types import DoubleType, IntegerType, LongType, StructField, St
 KAFKA_BOOTSTRAP_SERVERS = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka-service:9092")
 INPUT_TOPIC = os.getenv("INPUT_TOPIC", "patient-health")
 CHECKPOINT_LOCATION = os.getenv("CHECKPOINT_LOCATION", "/tmp/spark-checkpoints/patient-alerts")
+
+MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://mongodb-service:27017/")
+MONGODB_DATABASE = os.getenv("MONGODB_DATABASE", "patient_monitoring")
+MONGODB_COLLECTION = os.getenv("MONGODB_COLLECTION", "medical_logs")
 
 spark = (
     SparkSession.builder
@@ -100,11 +105,27 @@ alerts_stream = (
     )
 )
 
+def write_batch_to_console_and_mongodb(batch_df, batch_id):
+    if batch_df.isEmpty():
+        print(f"Batch {batch_id}: no records")
+        return
+
+    print(f"\nBatch: {batch_id}")
+    batch_df.show(truncate=False)
+
+    records = [row.asDict() for row in batch_df.collect()]
+
+    if records:
+        client = MongoClient(MONGODB_URI)
+        collection = client[MONGODB_DATABASE][MONGODB_COLLECTION]
+        collection.insert_many(records)
+        client.close()
+        print(f"MongoDB: inserted {len(records)} records into {MONGODB_DATABASE}.{MONGODB_COLLECTION}")
+
 query = (
     alerts_stream.writeStream
     .outputMode("append")
-    .format("console")
-    .option("truncate", "false")
+    .foreachBatch(write_batch_to_console_and_mongodb)
     .option("checkpointLocation", CHECKPOINT_LOCATION)
     .start()
 )
